@@ -146,12 +146,12 @@ public class SysLoginService
      */
     private void assertGoogleBeforePassword(String username, String googleCode)
     {
+        authAttemptService.assertGoogleAllowed(username);
         SysUser user = userService.selectUserByUserName(username);
         if (user == null)
         {
             return;
         }
-        authAttemptService.assertGoogleAllowed(username);
         try
         {
             googleAuthService.assertForLogin(user, googleCode);
@@ -159,7 +159,6 @@ public class SysLoginService
         catch (ServiceException e)
         {
             authAttemptService.recordGoogleFail(username);
-            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.LOGIN_FAIL, e.getMessage()));
             throw e;
         }
     }

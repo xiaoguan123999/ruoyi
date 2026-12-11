@@ -53,7 +53,12 @@ public class CacheConstants
     public static final String INVITE_FAIL_IP_KEY = "invite_fail_ip:";
 
     /**
-     * 后台谷歌验证失败次数 redis key
+     * 后台谷歌验证失败次数 redis key（按用户名，不绑 IP）
      */
     public static final String GOOGLE_FAIL_KEY = "google_fail:";
+
+    /**
+     * 后台谷歌验证锁定 redis key（按用户名，不绑 IP）
+     */
+    public static final String GOOGLE_LOCK_KEY = "google_lock:";
 }

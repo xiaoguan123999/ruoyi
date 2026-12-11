@@ -63,7 +63,15 @@ public class GlobalExceptionHandler
     @ExceptionHandler(ServiceException.class)
     public AjaxResult handleServiceException(ServiceException e, HttpServletRequest request)
     {
-        log.warn("业务异常 {} {}", request.getRequestURI(), e.getMessage());
+        String uri = request.getRequestURI();
+        if ("/login".equals(uri))
+        {
+            log.debug("业务异常 {} {}", uri, e.getMessage());
+        }
+        else
+        {
+            log.warn("业务异常 {} {}", uri, e.getMessage());
+        }
         Integer code = e.getCode();
         return StringUtils.isNotNull(code) ? AjaxResult.error(code, e.getMessage()) : AjaxResult.error(e.getMessage());
     }

@@ -10,7 +10,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.ip.IpUtils;
 
 /**
- * Login/register fail counter by IP or username.
+ * 登录/注册失败计数：邀请码按 IP，谷歌验证按用户名（不绑 IP）。
  */
 @Component
 public class AuthAttemptService
@@ -21,8 +21,12 @@ public class AuthAttemptService
 
     private static final int INVITE_LOCK_MINUTES = 15;
 
-    private static final int GOOGLE_MAX = 8;
+    /** 同一用户名 1 分钟内谷歌码失败次数上限 */
+    private static final int GOOGLE_MAX = 5;
 
+    private static final int GOOGLE_FAIL_WINDOW_MINUTES = 1;
+
+    /** 达到上限后锁定分钟数 */
     private static final int GOOGLE_LOCK_MINUTES = 15;
 
     @Autowired
@@ -45,17 +49,30 @@ public class AuthAttemptService
 
     public void assertGoogleAllowed(String username)
     {
-        assertAllowed(googleKey(username), GOOGLE_MAX);
+        Integer locked = redisCache.getCacheObject(googleLockKey(username));
+        if (locked != null)
+        {
+            throw new ServiceException(TOO_FAST);
+        }
+        assertAllowed(googleFailKey(username), GOOGLE_MAX);
     }
 
     public void recordGoogleFail(String username)
     {
-        increase(googleKey(username), GOOGLE_LOCK_MINUTES);
+        String failKey = googleFailKey(username);
+        increase(failKey, GOOGLE_FAIL_WINDOW_MINUTES);
+        Integer n = redisCache.getCacheObject(failKey);
+        if (n != null && n.intValue() >= GOOGLE_MAX)
+        {
+            redisCache.setCacheObject(googleLockKey(username), Integer.valueOf(1),
+                    Integer.valueOf(GOOGLE_LOCK_MINUTES), TimeUnit.MINUTES);
+        }
     }
 
     public void clearGoogleFail(String username)
     {
-        redisCache.deleteObject(googleKey(username));
+        redisCache.deleteObject(googleFailKey(username));
+        redisCache.deleteObject(googleLockKey(username));
     }
 
     private void assertAllowed(String key, int max)
@@ -82,8 +99,18 @@ public class AuthAttemptService
         return CacheConstants.INVITE_FAIL_IP_KEY + StringUtils.nvl(IpUtils.getIpAddr(), "unknown");
     }
 
-    private String googleKey(String username)
+    private String googleFailKey(String username)
     {
-        return CacheConstants.GOOGLE_FAIL_KEY + StringUtils.nvl(username, "") + ":" + StringUtils.nvl(IpUtils.getIpAddr(), "unknown");
+        return CacheConstants.GOOGLE_FAIL_KEY + normalizeUser(username);
+    }
+
+    private String googleLockKey(String username)
+    {
+        return CacheConstants.GOOGLE_LOCK_KEY + normalizeUser(username);
+    }
+
+    private String normalizeUser(String username)
+    {
+        return StringUtils.nvl(username, "").trim().toLowerCase();
     }
 }
