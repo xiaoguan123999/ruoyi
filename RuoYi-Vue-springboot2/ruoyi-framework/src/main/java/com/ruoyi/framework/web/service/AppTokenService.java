@@ -73,7 +73,7 @@ public class AppTokenService
             }
             catch (Exception e)
             {
-                log.error("获取App会员信息异常 {}", e.getClass().getSimpleName());
+                log.debug("App token 无效 {}", e.getClass().getSimpleName());
             }
         }
         return null;

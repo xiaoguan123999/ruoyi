@@ -53,5 +53,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="cleanLogininfor">
         truncate table sys_logininfor
     </update>
+
+    <delete id="deleteLogininforBefore">
+        delete from sys_logininfor
+        where login_time &lt; date_sub(now(), interval #{days} day)
+        limit #{limit}
+    </delete>
     
 </mapper> 

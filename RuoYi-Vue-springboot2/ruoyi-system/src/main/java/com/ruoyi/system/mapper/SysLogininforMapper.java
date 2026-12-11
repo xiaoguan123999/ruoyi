@@ -1,6 +1,7 @@
 package com.ruoyi.system.mapper;
 
 import java.util.List;
+import org.apache.ibatis.annotations.Param;
 import com.ruoyi.system.domain.SysLogininfor;
 
 /**
@@ -39,4 +40,6 @@ public interface SysLogininforMapper
      * @return 结果
      */
     public int cleanLogininfor();
+
+    int deleteLogininforBefore(@Param("days") int days, @Param("limit") int limit);
 }

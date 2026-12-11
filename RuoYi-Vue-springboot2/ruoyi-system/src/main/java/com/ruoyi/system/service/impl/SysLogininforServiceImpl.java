@@ -62,4 +62,18 @@ public class SysLogininforServiceImpl implements ISysLogininforService
     {
         logininforMapper.cleanLogininfor();
     }
+
+    @Override
+    public int deleteExpired(int keepDays)
+    {
+        int days = keepDays < 1 ? 7 : keepDays;
+        int total = 0;
+        int n;
+        do
+        {
+            n = logininforMapper.deleteLogininforBefore(days, 20000);
+            total += n;
+        } while (n >= 20000 && total < 500000);
+        return total;
+    }
 }

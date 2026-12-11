@@ -78,18 +78,14 @@ public class TokenService
             }
             if (cached != null)
             {
-                log.error("登录缓存类型异常 {}", cached.getClass().getName());
+                log.warn("登录缓存类型异常 {}", cached.getClass().getName());
                 redisCache.deleteObject(userKey);
             }
         }
         catch (Exception e)
         {
-            Throwable root = e;
-            while (root.getCause() != null && root.getCause() != root)
-            {
-                root = root.getCause();
-            }
-            log.error("获取用户信息异常 {} {}", e.getClass().getSimpleName(), root.getMessage(), e);
+            // 过期/伪造 token 是扫接口常态，打 ERROR 堆栈会把磁盘写满
+            log.debug("token 无效 {}", e.getClass().getSimpleName());
         }
         return null;
     }

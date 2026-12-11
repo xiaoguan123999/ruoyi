@@ -5,7 +5,6 @@ set -euo pipefail
 
 APP_HOME=/home/ruoyi
 JAR="$APP_HOME/ruoyi-admin.jar"
-LOG="$APP_HOME/app.log"
 PID_FILE="$APP_HOME/app.pid"
 SECRET_FILE="$APP_HOME/token.secret"
 
@@ -67,6 +66,6 @@ echo "using $JAVA_BIN"
 cd "$APP_HOME"
 nohup "$JAVA_BIN" -Xms1g -Xmx4g -jar "$JAR" \
   --spring.profiles.active=druid,prod \
-  >> "$LOG" 2>&1 &
+  >> /dev/null 2>&1 &
 echo $! > "$PID_FILE"
-echo "started pid=$(cat "$PID_FILE") log=$LOG"
+echo "started pid=$(cat "$PID_FILE") logs=$APP_HOME/logs"

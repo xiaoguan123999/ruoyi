@@ -37,4 +37,6 @@ public interface ISysLogininforService
      * 清空系统登录日志
      */
     public void cleanLogininfor();
+
+    int deleteExpired(int keepDays);
 }
