@@ -183,6 +183,21 @@ public class BizOrder extends BaseEntity
     @ApiModelProperty("直属下级已认购同档产品份数")
     private Integer unlockDirectHave;
 
+    @ApiModelProperty("认购后是否展示一拖二。unlockDirectQty>0 且非助力为 true")
+    private Boolean showUnlock;
+
+    @ApiModelProperty("本单全部激活所需直推同产品份数 = quantity * unlockDirectQty")
+    private Integer unlockNeedQty;
+
+    @ApiModelProperty("还差直推份数，min 0")
+    private Integer unlockRemainQty;
+
+    @ApiModelProperty("一拖二说明文案，认购后展示。优先产品 unlockRuleText")
+    private String unlockRuleText;
+
+    @ApiModelProperty("true=未激活不发日返（CREDIT/ACCUMULATE）。PROTECT 保护期为 false")
+    private Boolean incomeNeedsUnlock;
+
     /** 状态 */
     @ApiModelProperty("订单状态：0持仓中 1已完成 2已取消")
     private String status;
@@ -460,6 +475,16 @@ public class BizOrder extends BaseEntity
     public void setIncomeDailyRebate(BigDecimal incomeDailyRebate) { this.incomeDailyRebate = incomeDailyRebate; }
     public Integer getUnlockDirectHave() { return unlockDirectHave; }
     public void setUnlockDirectHave(Integer unlockDirectHave) { this.unlockDirectHave = unlockDirectHave; }
+    public Boolean getShowUnlock() { return showUnlock; }
+    public void setShowUnlock(Boolean showUnlock) { this.showUnlock = showUnlock; }
+    public Integer getUnlockNeedQty() { return unlockNeedQty; }
+    public void setUnlockNeedQty(Integer unlockNeedQty) { this.unlockNeedQty = unlockNeedQty; }
+    public Integer getUnlockRemainQty() { return unlockRemainQty; }
+    public void setUnlockRemainQty(Integer unlockRemainQty) { this.unlockRemainQty = unlockRemainQty; }
+    public String getUnlockRuleText() { return unlockRuleText; }
+    public void setUnlockRuleText(String unlockRuleText) { this.unlockRuleText = unlockRuleText; }
+    public Boolean getIncomeNeedsUnlock() { return incomeNeedsUnlock; }
+    public void setIncomeNeedsUnlock(Boolean incomeNeedsUnlock) { this.incomeNeedsUnlock = incomeNeedsUnlock; }
 
     public String getStatus()
     {

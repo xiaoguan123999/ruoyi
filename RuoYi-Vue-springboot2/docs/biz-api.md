@@ -578,8 +578,10 @@ App 产品是两层：**Tab 渲染系列卡片 → 点进去查该系列下的�
       "supportsUsdt": true,
       "durationDays": 30,
       "withdrawRequired": "1",
-      "unlockDirectQty": 2,
-      "unlockDelayHours": 24,
+      "showUnlock": false,
+      "unlockDirectQty": 0,
+      "unlockDelayHours": 0,
+      "unlockRuleText": null,
       "coverUrl": "",
       "onSale": "1",
       "onSaleFlag": true,
@@ -599,8 +601,9 @@ App 产品是两层：**Tab 渲染系列卡片 → 点进去查该系列下的�
 | assistValueCny / assistValueUsdt | ASSIST 认购成功按币种发放的助力值（入账钱包 `ASSIST`，不可提现） |
 | principalReturnDays | ASSIST 本金返还天数；到期退回余额钱包 |
 | skipDetail / skipDetailFlag | `1`/`true`：列表直购、不进认购二级页；`0`/`false`：进二级页。与 `bizMode` 无关。双币按钮仍只看价格是否配置 |
-| unlockDirectQty | 直推买同一产品多少份激活上级 1 份。`0` 关闭一拖二；`2` 即一拖二（自己 N 份要直推 2N 份）。只算直推、只算同一 productId。能激活多少算多少。ASSIST 固定关闭 |
-| unlockDelayHours | CREDIT / ACCUMULATE：激活后再等多少小时才开始日返。PROTECT 保护期内不看这个，认购当天就开始日返 |
+| showUnlock | App 产品列表/详情**恒 `false`**。认购前二级页不要展示一拖二/激活条件 |
+| unlockDirectQty / unlockDelayHours / unlockRuleText | 产品接口会清成 `0` / `null`，不要用来画激活条件。认购后看订单字段 |
+| （后台产品仍配置这些字段；规则照常生效） | 直推同产品 `unlockDirectQty` 份激活 1 份；`0` 关闭。ASSIST 固定关闭 |
 | incomeMode | 三种入账，互不影响：`CREDIT` 每天进产品收益；`ACCUMULATE` 订单累计后手动结算；`PROTECT` 保护期+累计池 |
 | accumulateCycleDays | **ACCUMULATE 累计周期**，满周期才可点结算。PROTECT / CREDIT 不读 |
 | protectDays | **PROTECT 保护天数 N**。前 N 天进产品收益；第 N+1 天起未激活份进累计池。ACCUMULATE / CREDIT 不读 |
@@ -636,6 +639,13 @@ App 产品是两层：**Tab 渲染系列卡片 → 点进去查该系列下的�
 `GET /app/product/{productId}` 也可以。
 
 认购页按产品 ID 查详情，字段与列表单条相同。下架或不存在返回 500。未开售返回 500，msg「产品暂未开售」。
+
+**一拖二展示（认购前藏、认购后露）**
+
+- 产品列表/详情：`showUnlock=false`，不要画激活条件、一拖二进度。`unlockRuleText` 为空。
+- `GET /app/orders`（认购成功返回的订单同样）：`showUnlock=true` 时在持仓/认购记录二级页展示 `unlockRuleText`，并用 `unlockDirectHave` / `unlockNeedQty` / `activatedQty` / `quantity` 画进度。
+- `incomeNeedsUnlock=true`：文案按「激活后才开始日返」。`false`（保护期模式）只展示激活进度，不说停发日返。
+- 要「买了必须一拖二才日返」：后台产品入账改成 `CREDIT`，一拖二份数保持 2，再同步持仓快照。不要把保护天数改成 0。
 
 ### 12. 认购产品
 
@@ -679,6 +689,11 @@ App 产品是两层：**Tab 渲染系列卡片 → 点进去查该系列下的�
       "remainingDays": 29,
       "unlockDirectQty": 2,
       "unlockDirectHave": 1,
+      "unlockNeedQty": 2,
+      "unlockRemainQty": 1,
+      "showUnlock": true,
+      "incomeNeedsUnlock": false,
+      "unlockRuleText": "直推认购同一产品每2份，可激活自己1份。凑够后才开始日返。",
       "unlockDelayHours": 24,
       "incomeStartTime": "2026-08-30 10:00:00",
       "activateStatus": "1",
@@ -708,6 +723,11 @@ App 产品是两层：**Tab 渲染系列卡片 → 点进去查该系列下的�
 | incomeStartTime | CREDIT / ACCUMULATE：达标+等待小时，未激活为 `null`。PROTECT：认购时间 |
 | unlockDirectQty | 直推几份激活上级 1 份，`0` 无一带二 |
 | unlockDirectHave | 直推已认购**同一产品**的份数 |
+| unlockNeedQty | 本单全部激活所需直推份数 = `quantity * unlockDirectQty` |
+| unlockRemainQty | 还差直推份数，最小 0 |
+| showUnlock | `true` 才在**认购后**二级页展示一拖二。产品页不要用这个（产品恒 false） |
+| unlockRuleText | 一拖二说明。优先后台产品文案，空则后端默认句 |
+| incomeNeedsUnlock | `true`：未激活不发日返（`CREDIT`/`ACCUMULATE`）。`PROTECT` 保护期为 `false` |
 | unlockDelayHours | CREDIT / ACCUMULATE 激活后再等小时 |
 | incomeMode | `CREDIT` / `ACCUMULATE` / `PROTECT` |
 | protectDays | PROTECT 保护天数 N。保护期内 `accumulateVisible=false` |

@@ -64,7 +64,7 @@ public class AppProductController extends BaseController
         return AppProductSeriesResult.ok(toSeries(category));
     }
 
-    @ApiOperation(value = "产品列表", notes = "不带 seriesId 返回全部上架产品。带 seriesId（或 categoryId）只返回该系列下产品。")
+    @ApiOperation(value = "产品列表", notes = "不带 seriesId 返回全部上架产品。带 seriesId（或 categoryId）只返回该系列下产品。认购前不返回一拖二（showUnlock=false，unlockRuleText 为空）。")
     @GetMapping("/products")
     public AppProductListResult products(
             @ApiParam("系列ID") @RequestParam(value = "seriesId", required = false) Long seriesId,
@@ -84,7 +84,7 @@ public class AppProductController extends BaseController
         return AppProductListResult.ok(list);
     }
 
-    @ApiOperation(value = "产品详情", notes = "认购页按产品ID查询。下架或不存在返回失败。未开售仍返回详情，由认购接口拦截。")
+    @ApiOperation(value = "产品详情", notes = "认购页按产品ID查询。下架或不存在返回失败。未开售仍返回详情，由认购接口拦截。一拖二只在认购后的订单里返回，本接口 showUnlock=false。")
     @GetMapping({"/products/{productId}", "/product/{productId}"})
     public AppProductResult productDetail(@ApiParam("产品ID") @PathVariable Long productId)
     {

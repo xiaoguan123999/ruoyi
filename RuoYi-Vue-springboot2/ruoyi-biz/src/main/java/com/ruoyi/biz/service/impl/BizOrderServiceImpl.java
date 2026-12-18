@@ -1212,6 +1212,7 @@ public class BizOrderServiceImpl implements IBizOrderService
             order.setIncomeStartTime(null);
             order.setIncomeDailyRebate(BigDecimal.ZERO);
             order.setCanSettleAccumulate(Boolean.FALSE);
+            fillUnlockDisplay(order, support);
             return order;
         }
         UnlockPlan plan = support.plan(order.getMemberId(), order.getProductId());
@@ -1296,7 +1297,50 @@ public class BizOrderServiceImpl implements IBizOrderService
             order.setIncomeStartTime(firstStart);
         }
         order.setIncomeDailyRebate(unitRebate(order).multiply(new BigDecimal(ready)));
+        fillUnlockDisplay(order, support);
         return order;
+    }
+
+    private void fillUnlockDisplay(BizOrder order, UnlockSupport support)
+    {
+        if (order == null)
+        {
+            return;
+        }
+        int ratio = nz(order.getUnlockDirectQty());
+        boolean show = !order.assistMode() && ratio > 0;
+        order.setShowUnlock(Boolean.valueOf(show));
+        order.setIncomeNeedsUnlock(Boolean.valueOf(show && !order.protectIncome()));
+        if (!show)
+        {
+            order.setUnlockNeedQty(Integer.valueOf(0));
+            order.setUnlockRemainQty(Integer.valueOf(0));
+            order.setUnlockRuleText(null);
+            return;
+        }
+        int need = qtyOf(order) * ratio;
+        int have = nz(order.getUnlockDirectHave());
+        int remain = Math.max(0, need - have);
+        order.setUnlockNeedQty(Integer.valueOf(need));
+        order.setUnlockRemainQty(Integer.valueOf(remain));
+        String text = null;
+        BizProduct product = support == null ? null : support.product(order.getProductId());
+        if (product != null && StringUtils.isNotEmpty(product.getUnlockRuleText()))
+        {
+            text = product.getUnlockRuleText().trim();
+        }
+        if (StringUtils.isEmpty(text))
+        {
+            if (Boolean.TRUE.equals(order.getIncomeNeedsUnlock()))
+            {
+                text = "直推认购同一产品每" + ratio + "份，可激活自己1份。凑够后才开始日返。";
+            }
+            else
+            {
+                text = "直推认购同一产品每" + ratio + "份，可激活自己1份。";
+            }
+        }
+        order.setUnlockRuleText(text);
     }
 
     private BigDecimal unitRebate(BizOrder order)

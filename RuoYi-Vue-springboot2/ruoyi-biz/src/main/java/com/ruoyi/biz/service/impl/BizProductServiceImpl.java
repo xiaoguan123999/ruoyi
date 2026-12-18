@@ -113,6 +113,7 @@ public class BizProductServiceImpl implements IBizProductService
             }
             p.setMetrics(metrics);
             fillLayoutFields(p, true);
+            hideUnlockForApp(p);
         }
     }
 
@@ -130,6 +131,7 @@ public class BizProductServiceImpl implements IBizProductService
         }
         product.setMetrics(metrics);
         fillLayoutFields(product, true);
+        hideUnlockForApp(product);
     }
 
     @Override
@@ -510,6 +512,36 @@ public class BizProductServiceImpl implements IBizProductService
             product.setMainAmountDisplay(ProductCardMetricSupport.formatMainAmount(product));
             product.setMetrics(ProductCardMetricSupport.withDisplay(product, product.getMetrics()));
         }
+    }
+
+    /** App 认购前不展示一拖二；字段仍在后台产品配置里。 */
+    private void hideUnlockForApp(BizProduct product)
+    {
+        if (product == null)
+        {
+            return;
+        }
+        product.setShowUnlock(Boolean.FALSE);
+        product.setUnlockDirectQty(Integer.valueOf(0));
+        product.setUnlockDelayHours(Integer.valueOf(0));
+        product.setUnlockRuleText(null);
+        List<BizProductCardMetric> metrics = product.getMetrics();
+        if (metrics == null || metrics.isEmpty())
+        {
+            return;
+        }
+        List<BizProductCardMetric> kept = new ArrayList<BizProductCardMetric>();
+        for (int i = 0; i < metrics.size(); i++)
+        {
+            BizProductCardMetric row = metrics.get(i);
+            String label = row.getLabel() == null ? "" : row.getLabel();
+            if (label.contains("一拖") || label.contains("激活条件") || label.contains("激活要求"))
+            {
+                continue;
+            }
+            kept.add(row);
+        }
+        product.setMetrics(kept);
     }
 
     private void fillDualPrices(BizProduct product)

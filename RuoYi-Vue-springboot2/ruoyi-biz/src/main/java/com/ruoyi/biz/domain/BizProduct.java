@@ -62,8 +62,11 @@ public class BizProduct extends BaseEntity
     @ApiModelProperty("激活后再等待多少小时才开始日返，0表示激活后即可日返")
     private Integer unlockDelayHours;
 
-    @ApiModelProperty("激活条件文案，后台填写，App 原样展示")
+    @ApiModelProperty("激活条件文案，后台填写。App 产品列表/详情不返回，认购后订单才返回")
     private String unlockRuleText;
+
+    @ApiModelProperty("App 产品页是否展示一拖二。列表/详情恒 false")
+    private Boolean showUnlock;
 
     @ApiModelProperty("收益发放方式，App 展示")
     private String payoutMethod;
@@ -406,6 +409,16 @@ public class BizProduct extends BaseEntity
     public void setUnlockRuleText(String unlockRuleText)
     {
         this.unlockRuleText = unlockRuleText;
+    }
+
+    public Boolean getShowUnlock()
+    {
+        return showUnlock;
+    }
+
+    public void setShowUnlock(Boolean showUnlock)
+    {
+        this.showUnlock = showUnlock;
     }
 
     public String getPayoutMethod()
