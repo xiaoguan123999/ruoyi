@@ -1331,14 +1331,7 @@ public class BizOrderServiceImpl implements IBizOrderService
         }
         if (StringUtils.isEmpty(text))
         {
-            if (Boolean.TRUE.equals(order.getIncomeNeedsUnlock()))
-            {
-                text = "直推认购同一产品每" + ratio + "份，可激活自己1份。凑够后才开始日返。";
-            }
-            else
-            {
-                text = "直推认购同一产品每" + ratio + "份，可激活自己1份。";
-            }
+            text = "直推认购同一产品每" + ratio + "份，可激活自己1份。";
         }
         order.setUnlockRuleText(text);
     }
