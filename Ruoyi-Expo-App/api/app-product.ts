@@ -34,6 +34,12 @@ function pickString(source: Record<string, unknown>, keys: string[], fallback = 
   return fallback;
 }
 
+const HIDDEN_UNLOCK_METRIC = /一拖|激活条件|激活要求/;
+
+function isHiddenUnlockMetric(label?: string, display?: string): boolean {
+  return HIDDEN_UNLOCK_METRIC.test(`${label || ''}${display || ''}`);
+}
+
 function extractList(res: Record<string, unknown>): unknown[] {
   if (Array.isArray(res.data)) {
     return res.data;
@@ -167,7 +173,7 @@ function mapProduct(raw: unknown): AppProduct | null {
       raw.skipDetail === '1' ||
       raw.skipDetail === 1 ||
       raw.skipDetail === true,
-    unlockRuleText: pickString(raw, ['unlockRuleText']) || undefined,
+    unlockRuleText: undefined,
     layoutType: pickString(raw, ['layoutType', 'templateCode']) || undefined,
     templateCode: pickString(raw, ['templateCode', 'layoutType']) || undefined,
     theme: pickString(raw, ['theme']) || undefined,
@@ -196,6 +202,7 @@ function mapProduct(raw: unknown): AppProduct | null {
             source: pickString(m, ['source']) || undefined,
             customText: pickString(m, ['customText']) || undefined,
           }))
+          .filter((m) => !isHiddenUnlockMetric(m.label, m.display || m.customText))
       : undefined,
   };
 }
@@ -253,13 +260,13 @@ export function mapAppProductToItem(product: AppProduct, index = 0): ProductItem
         label: m.label || '',
         display: m.display || m.customText || '--',
       }))
-      .filter((m) => m.label || m.display),
+      .filter((m) => (m.label || m.display) && !isHiddenUnlockMetric(m.label, m.display)),
     payoutMethod: product.payoutMethod || undefined,
     currencies: support.length ? support.join(' / ') : '--',
     riskLevel: product.riskLevel || undefined,
     onSaleFlag: product.onSaleFlag === true,
     skipDetailFlag: product.skipDetailFlag === true,
-    unlockRuleText: product.unlockRuleText || undefined,
+    unlockRuleText: undefined,
   };
 }
 

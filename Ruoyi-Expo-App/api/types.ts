@@ -234,7 +234,7 @@ export type AppProduct = {
   /** 跳过二级页：列表直购 */
   skipDetail?: string;
   skipDetailFlag?: boolean;
-  /** 激活条件文案，仅展示 */
+  /** 产品接口不再下发，认购前不展示 */
   unlockRuleText?: string;
   layoutType?: string;
   templateCode?: string;
@@ -386,6 +386,16 @@ export type AppOrderRecord = {
   settleableShares?: number;
   unlockDirectQty?: number;
   unlockDirectHave?: number;
+  /** 仅订单为 true 时展示一拖二；产品接口恒为 false */
+  showUnlock?: boolean;
+  /** 说明文案，后台产品有则用后台的 */
+  unlockRuleText?: string;
+  /** 全部激活所需直推份数 */
+  unlockNeedQty?: number;
+  /** 还差几份 */
+  unlockRemainQty?: number;
+  /** true：未激活不发日返；false：保护期，只展示进度 */
+  incomeNeedsUnlock?: boolean;
   /** ACCUMULATE：是否可手动结算；PROTECT 应为 false */
   canSettleAccumulate?: boolean;
 };

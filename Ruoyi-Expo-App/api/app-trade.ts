@@ -101,6 +101,25 @@ function normalizeCurrency(value: unknown): string {
   return 'CNY';
 }
 
+/** showUnlock 才返回一拖二说明；保护期不写停发日返 */
+export function orderUnlockLines(order: AppOrderRecord): string[] {
+  if (order.showUnlock !== true) {
+    return [];
+  }
+  const lines: string[] = [];
+  const rule = (order.unlockRuleText || '').trim();
+  if (rule) {
+    lines.push(rule);
+  }
+  lines.push(`直推已有 ${order.unlockDirectHave ?? 0} / 全部激活所需 ${order.unlockNeedQty ?? 0}`);
+  lines.push(`还差 ${order.unlockRemainQty ?? 0} 份`);
+  lines.push(`已激活 ${order.activatedQty}/${order.quantity}`);
+  if (order.incomeNeedsUnlock === true) {
+    lines.push('未激活不发日返，凑够才日返');
+  }
+  return lines;
+}
+
 /** 认购：productId + currency + 交易密码 + 可选份数（上限由后端校验） */
 export async function subscribeAppProduct(body: AppSubscribeBody): Promise<string> {
   const quantity = Math.max(1, Math.floor(body.quantity ?? 1));
@@ -113,7 +132,10 @@ export async function subscribeAppProduct(body: AppSubscribeBody): Promise<strin
       quantity,
     },
   });
-  return res.msg || '认购成功';
+  const base = res.msg || '认购成功';
+  const order = mapOrder((res as { data?: unknown }).data);
+  const extra = order ? orderUnlockLines(order).join('\n') : '';
+  return extra ? `${base}\n${extra}` : base;
 }
 
 function mapOrderStatus(raw: Record<string, unknown>): {
@@ -173,6 +195,7 @@ function mapOrder(raw: unknown): AppOrderRecord | null {
   const accumulateCycleDays = Math.max(0, Math.floor(toNumber(raw.accumulateCycleDays, 0)));
   const unlockDirectQty = Math.max(0, Math.floor(toNumber(raw.unlockDirectQty, 0)));
   const unlockDirectHave = Math.max(0, Math.floor(toNumber(raw.unlockDirectHave, 0)));
+  const showUnlock = raw.showUnlock === true;
   return {
     orderId,
     orderNo: pickString(raw, ['orderNo'], '') || undefined,
@@ -209,6 +232,11 @@ function mapOrder(raw: unknown): AppOrderRecord | null {
     settleableShares: pickNumber(raw, ['settleableShares']),
     unlockDirectQty,
     unlockDirectHave,
+    showUnlock,
+    unlockRuleText: pickString(raw, ['unlockRuleText'], '') || undefined,
+    unlockNeedQty: Math.max(0, Math.floor(toNumber(raw.unlockNeedQty, 0))),
+    unlockRemainQty: Math.max(0, Math.floor(toNumber(raw.unlockRemainQty, 0))),
+    incomeNeedsUnlock: raw.incomeNeedsUnlock === true,
     // PROTECT 不手动结算；ACCUMULATE 以接口为准
     canSettleAccumulate:
       incomeMode === 'ACCUMULATE' ? Boolean(raw.canSettleAccumulate) : false,

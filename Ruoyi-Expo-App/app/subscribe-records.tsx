@@ -11,7 +11,7 @@ import {
 import { Text } from '@/components/ui/AppText';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { ApiError } from '@/api/request';
-import { fetchAppOrders, formatMoneyLabel, settleOrderAccumulate } from '@/api/app-trade';
+import { fetchAppOrders, formatMoneyLabel, orderUnlockLines, settleOrderAccumulate } from '@/api/app-trade';
 import type { AppOrderRecord } from '@/api/types';
 import { AppBackground } from '@/components/ui/AppBackground';
 import { GlassCard } from '@/components/ui/GlassCard';
@@ -107,6 +107,7 @@ function RecordCard({ item, onSettled }: { item: AppOrderRecord; onSettled: () =
   const isProtect = item.incomeMode === 'PROTECT';
   const showProtectPool = isProtect && item.accumulateVisible === true;
   const showAccumulateSettle = isAccumulate;
+  const unlockLines = orderUnlockLines(item);
   const orderNo = (item.orderNo || String(item.orderId)).trim();
 
   const onCopyOrderNo = async () => {
@@ -160,6 +161,17 @@ function RecordCard({ item, onSettled }: { item: AppOrderRecord; onSettled: () =
           <CopyButton value={orderNo} label="订单号" size={14} />
         </View>
       </View>
+
+      {unlockLines.length > 0 ? (
+        <View style={styles.unlockBox}>
+          <Text style={styles.unlockTitle}>一拖二</Text>
+          {unlockLines.map((line) => (
+            <Text key={line} style={styles.unlockLine}>
+              {line}
+            </Text>
+          ))}
+        </View>
+      ) : null}
 
       {showAccumulateSettle || showProtectPool ? (
         <View style={styles.accumulateBox}>
@@ -308,6 +320,24 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 16,
     fontWeight: '700',
+  },
+  unlockBox: {
+    marginTop: 12,
+    marginHorizontal: 16,
+    padding: 12,
+    borderRadius: 10,
+    backgroundColor: 'rgba(12, 28, 58, 0.85)',
+    gap: 4,
+  },
+  unlockTitle: {
+    color: '#FFD56A',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  unlockLine: {
+    color: 'rgba(210, 224, 245, 0.92)',
+    fontSize: 12,
+    lineHeight: 18,
   },
   accumulateBox: {
     marginTop: 12,
