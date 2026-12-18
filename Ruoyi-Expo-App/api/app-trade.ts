@@ -101,7 +101,7 @@ function normalizeCurrency(value: unknown): string {
   return 'CNY';
 }
 
-/** showUnlock 才返回一拖二说明；保护期不写停发日返 */
+/** showUnlock 才返回激活说明 */
 export function orderUnlockLines(order: AppOrderRecord): string[] {
   if (order.showUnlock !== true) {
     return [];
@@ -111,11 +111,9 @@ export function orderUnlockLines(order: AppOrderRecord): string[] {
   if (rule) {
     lines.push(rule);
   }
-  lines.push(`直推已有 ${order.unlockDirectHave ?? 0} / 全部激活所需 ${order.unlockNeedQty ?? 0}`);
-  lines.push(`还差 ${order.unlockRemainQty ?? 0} 份`);
-  lines.push(`已激活 ${order.activatedQty}/${order.quantity}`);
+  lines.push(`直推已有${order.unlockDirectHave ?? 0}份/全部激活所需${order.unlockNeedQty ?? 0}份`);
   if (order.incomeNeedsUnlock === true) {
-    lines.push('未激活不发日返，凑够才日返');
+    lines.push('激活成功开始返日收益');
   }
   return lines;
 }
@@ -132,10 +130,7 @@ export async function subscribeAppProduct(body: AppSubscribeBody): Promise<strin
       quantity,
     },
   });
-  const base = res.msg || '认购成功';
-  const order = mapOrder((res as { data?: unknown }).data);
-  const extra = order ? orderUnlockLines(order).join('\n') : '';
-  return extra ? `${base}\n${extra}` : base;
+  return res.msg || '认购成功';
 }
 
 function mapOrderStatus(raw: Record<string, unknown>): {

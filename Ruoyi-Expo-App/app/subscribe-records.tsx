@@ -164,7 +164,6 @@ function RecordCard({ item, onSettled }: { item: AppOrderRecord; onSettled: () =
 
       {unlockLines.length > 0 ? (
         <View style={styles.unlockBox}>
-          <Text style={styles.unlockTitle}>一拖二</Text>
           {unlockLines.map((line) => (
             <Text key={line} style={styles.unlockLine}>
               {line}
@@ -328,11 +327,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: 'rgba(12, 28, 58, 0.85)',
     gap: 4,
-  },
-  unlockTitle: {
-    color: '#FFD56A',
-    fontSize: 13,
-    fontWeight: '700',
   },
   unlockLine: {
     color: 'rgba(210, 224, 245, 0.92)',
