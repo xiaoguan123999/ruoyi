@@ -164,9 +164,9 @@ function RecordCard({ item, onSettled }: { item: AppOrderRecord; onSettled: () =
 
       {unlockLines.length > 0 ? (
         <View style={styles.unlockBox}>
-          {unlockLines.map((line) => (
-            <Text key={line} style={styles.unlockLine}>
-              {line}
+          {unlockLines.map((line, index) => (
+            <Text key={`${index}-${line}`} style={styles.unlockLine}>
+              {line || ' '}
             </Text>
           ))}
         </View>

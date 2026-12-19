@@ -107,13 +107,18 @@ export function orderUnlockLines(order: AppOrderRecord): string[] {
     return [];
   }
   const lines: string[] = [];
-  const rule = (order.unlockRuleText || '').trim();
-  if (rule) {
-    lines.push(rule);
-  }
-  lines.push(`直推已有${order.unlockDirectHave ?? 0}份/全部激活所需${order.unlockNeedQty ?? 0}份`);
+  // 原来用接口 unlockRuleText
+  // const rule = (order.unlockRuleText || '').trim();
+  // if (rule) {
+  //   lines.push(rule);
+  // }
+  lines.push('直推两人并认购同一产品可激活本人一份产品');
+  // lines.push(`直推已有${order.unlockDirectHave ?? 0}份/全部激活所需${order.unlockNeedQty ?? 0}份`);
+  lines.push('');
   if (order.incomeNeedsUnlock === true) {
-    lines.push('激活成功开始返日收益');
+    // lines.push('激活成功开始返日收益');
+    // lines.push('激活成功开始计算收益');
+    lines.push('激活成功开始计算收益，产品收益可领取:5年');
   }
   return lines;
 }
